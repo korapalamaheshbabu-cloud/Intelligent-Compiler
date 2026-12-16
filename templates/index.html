@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intelligent Compiler | Memory Analysis & Performance Optimization</title>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- CodeMirror 5 CSS & Theme -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
+  
+  <!-- Chart.js 4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Custom Application CSS -->
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/editor.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="brand-header">
+      <div class="brand-icon">
+        <i class="fa-solid fa-microchip"></i>
+      </div>
+      <div>
+        <div class="brand-title">IntelliCompiler</div>
+        <div class="brand-subtitle">Memory & AST Optimizer</div>
+      </div>
+    </div>
+
+    <ul class="nav-menu">
+      <li>
+        <a class="nav-item active" data-tab="home">
+          <i class="fa-solid fa-house"></i>
+          <span>Home Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" data-tab="workspace">
+          <i class="fa-solid fa-code"></i>
+          <span>Compiler Workspace</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" data-tab="syntax">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+          <span>Syntax Analysis</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" data-tab="memory">
+          <i class="fa-solid fa-memory"></i>
+          <span>Memory Profiler</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" data-tab="optimizer">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Code Optimization</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" data-tab="benchmark">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Performance Test</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" data-tab="reports">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>Analysis Reports</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="system-status">
+        <div class="status-dot"></div>
+        <span>GCC 12.2 / Python 3.13 Ready</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    
+    <!-- Top Sticky Navbar -->
+    <header class="top-navbar">
+      <div class="page-title-box">
+        <h2 class="page-title" id="currentViewTitle">System Overview & Metrics</h2>
+        <span class="badge badge-primary">v2.5 Release</span>
+      </div>
+      <div class="top-actions">
+        <a href="/api/download-zip" class="btn btn-secondary btn-sm" download>
+          <i class="fa-solid fa-file-zipper"></i> Download Project ZIP
+        </a>
+        <button class="btn btn-gradient btn-sm" onclick="App.switchTab('workspace')">
+          <i class="fa-solid fa-terminal"></i> Open Workspace
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. HOME DASHBOARD VIEW -->
+    <section id="view-home" class="page-view active">
+      <!-- Project Overview Banner -->
+      <div class="card" style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%); border-left: 4px solid var(--accent-blue);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+          <div>
+            <span class="badge badge-primary" style="margin-bottom:8px;">COLLEGE CAPSTONE PROJECT</span>
+            <h2 style="font-size:1.6rem; font-weight:800; color:#fff; margin-bottom:6px;">Intelligent Compiler for Memory-Efficient Code Analysis</h2>
+            <p style="color:var(--text-muted); max-width:750px; font-size:0.92rem; line-height:1.5;">
+              An end-to-end automated compiler optimization engine. Accepts source code (C, C++, Python), extracts lexical tokens, verifies syntax integrity, profiles static and dynamic memory consumption, eliminates unused variables and dead branches, performs constant folding, and evaluates real-world execution benchmarks.
+            </p>
+          </div>
+          <button class="btn btn-gradient" id="btnHomeQuickStart">
+            <i class="fa-solid fa-play"></i> Start Compiler Workspace
+          </button>
+        </div>
+      </div>
+
+      <!-- Key Dashboard Metrics Grid -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Total Analyzed</h4>
+            <div class="metric-value" id="homeTotalAnalyzed">0</div>
+            <div class="metric-sub"><i class="fa-solid fa-code-branch"></i> Cumulative Runs</div>
+          </div>
+          <div class="metric-icon-box icon-blue">
+            <i class="fa-solid fa-cubes"></i>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Successful Optimizations</h4>
+            <div class="metric-value" id="homeSuccessOpts">0</div>
+            <div class="metric-sub"><i class="fa-solid fa-check"></i> Code Enhancements</div>
+          </div>
+          <div class="metric-icon-box icon-purple">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Syntax Errors Detected</h4>
+            <div class="metric-value" id="homeErrorsDetected">0</div>
+            <div class="metric-sub" style="color:var(--accent-rose);"><i class="fa-solid fa-shield-halved"></i> Resolved by Parser</div>
+          </div>
+          <div class="metric-icon-box icon-rose">
+            <i class="fa-solid fa-bug"></i>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Memory Reclaimed</h4>
+            <div class="metric-value" id="homeMemorySaved">0 B</div>
+            <div class="metric-sub"><i class="fa-solid fa-hard-drive"></i> Freed Stack Memory</div>
+          </div>
+          <div class="metric-icon-box icon-green">
+            <i class="fa-solid fa-database"></i>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Avg Execution Speedup</h4>
+            <div class="metric-value" id="homeAvgSpeedup">1.0x</div>
+            <div class="metric-sub"><i class="fa-solid fa-gauge-high"></i> Benchmark Gain</div>
+          </div>
+          <div class="metric-icon-box icon-amber">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Architecture Cards -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-network-wired"></i>
+            Compiler Architecture Modules
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
+          <div class="opt-card opt-ident">
+            <b style="color:#fff; font-size:0.95rem;">Module 1: Code Input</b>
+            <p style="color:var(--text-muted); font-size:0.82rem; margin-top:4px;">Multi-language editor, presets, file uploads & metadata parsing.</p>
+          </div>
+          <div class="opt-card opt-fold">
+            <b style="color:#fff; font-size:0.95rem;">Module 2: Lexical & Syntax</b>
+            <p style="color:var(--text-muted); font-size:0.82rem; margin-top:4px;">Tokenizer, bracket validation, missing semicolon detection & symbol table.</p>
+          </div>
+          <div class="opt-card opt-var">
+            <b style="color:#fff; font-size:0.95rem;">Module 3: Memory Profiler</b>
+            <p style="color:var(--text-muted); font-size:0.82rem; margin-top:4px;">Unused variable detection, stack vs heap sizing & allocation charts.</p>
+          </div>
+          <div class="opt-card opt-dead">
+            <b style="color:#fff; font-size:0.95rem;">Module 4: Optimizer</b>
+            <p style="color:var(--text-muted); font-size:0.82rem; margin-top:4px;">Constant folding, dead code elimination & side-by-side diff generator.</p>
+          </div>
+          <div class="opt-card" style="border-left-color: var(--accent-amber);">
+            <b style="color:#fff; font-size:0.95rem;">Module 5: Performance & Report</b>
+            <p style="color:var(--text-muted); font-size:0.82rem; margin-top:4px;">Isolated sandbox benchmarking, memory telemetry & PDF report export.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Analysis History Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Recent Analysis History (SQLite)
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btnClearHistory">
+            <i class="fa-solid fa-trash-can"></i> Clear History
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="homeHistoryTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Timestamp</th>
+                <th>Language</th>
+                <th>Memory Saved</th>
+                <th>Speedup</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:20px;">Loading history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COMPILER WORKSPACE VIEW -->
+    <section id="view-workspace" class="page-view">
+      <div class="workspace-container">
+        
+        <!-- Workspace Controls Toolbar -->
+        <div class="workspace-toolbar">
+          <div class="toolbar-left">
+            <label style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">LANG:</label>
+            <select class="form-select" id="languageSelect">
+              <option value="c">C (GCC)</option>
+              <option value="cpp">C++ (G++)</option>
+              <option value="python">Python 3</option>
+            </select>
+
+            <select class="form-select" id="presetSelect" style="max-width:260px;">
+              <option value="">-- Choose Sample Preset --</option>
+            </select>
+
+            <!-- File Upload -->
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              <i class="fa-solid fa-upload"></i> Upload Source
+              <input type="file" id="fileUploadInput" accept=".c,.cpp,.cc,.h,.py,.txt" style="display:none;">
+            </label>
+
+            <div class="file-info-pill" id="fileInfoPill">
+              <i class="fa-solid fa-file-code"></i> File: <span>Untitled</span> | Lang: <span>C</span>
+            </div>
+          </div>
+
+          <div class="toolbar-right">
+            <button class="btn btn-secondary btn-sm" id="btnClearCode">
+              <i class="fa-solid fa-eraser"></i> Clear
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btnRunCode">
+              <i class="fa-solid fa-play"></i> Run Code
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btnRunSyntax">
+              <i class="fa-solid fa-magnifying-glass"></i> Syntax
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btnRunMemory">
+              <i class="fa-solid fa-memory"></i> Memory
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btnRunOptimize">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Optimize
+            </button>
+            <button class="btn btn-gradient btn-sm" id="btnRunFullPipeline">
+              <i class="fa-solid fa-bolt"></i> Run Full Intelligent Pipeline
+            </button>
+          </div>
+        </div>
+
+        <!-- Code Editor Card -->
+        <div class="editor-card">
+          <div class="editor-header">
+            <div class="editor-dots">
+              <div class="dot dot-red"></div>
+              <div class="dot dot-yellow"></div>
+              <div class="dot dot-green"></div>
+            </div>
+            <div class="editor-title">
+              <i class="fa-solid fa-terminal"></i> Source Code Input Buffer
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-dim);" id="editorLocCount">
+              0 lines, 0 chars
+            </div>
+          </div>
+          <div class="editor-body">
+            <textarea id="codeEditorTextarea"></textarea>
+          </div>
+        </div>
+
+        <!-- Terminal Console Card -->
+        <div class="console-card">
+          <div class="console-header">
+            <div class="console-tabs">
+              <div class="console-tab active"><i class="fa-solid fa-terminal"></i> Execution Console Output</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="consoleExecTime" style="font-size:0.8rem; color:var(--text-muted); font-family:var(--font-mono);">⏱ 0.0 ms</span>
+              <span class="badge badge-primary" id="consoleStatusBadge">READY</span>
+            </div>
+          </div>
+          <div class="console-output" id="consoleOutputText">
+// System ready. Click "Run Code" or "Run Full Intelligent Pipeline" to compile and execute program safely in isolated sandbox.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. SYNTAX ANALYSIS VIEW -->
+    <section id="view-syntax" class="page-view">
+      <!-- Status Banner -->
+      <div id="syntaxStatusBanner" class="card">
+        <p style="color:var(--text-muted);">Run syntax check or full pipeline to populate diagnostics.</p>
+      </div>
+
+      <!-- Delimiter & Bracket Validation Checklist -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-brackets-curly"></i>
+            Bracket & Delimiter Validation Engine
+          </div>
+        </div>
+        <div id="bracketChecklistBox">
+          <div style="display:flex; gap:20px; flex-wrap:wrap;">
+            <div class="file-info-pill">Parentheses ( ) : <span>0 pairs</span></div>
+            <div class="file-info-pill">Braces { } : <span>0 pairs</span></div>
+            <div class="file-info-pill">Square Brackets [ ] : <span>0 pairs</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Syntax Errors Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Detected Syntax Errors & Semicolon Diagnostic Table
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="syntaxErrorsTable">
+            <thead>
+              <tr>
+                <th>Location</th>
+                <th>Error Type</th>
+                <th>Diagnostic Message</th>
+                <th>Code Snippet</th>
+                <th>Suggested Fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No errors analyzed yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Token Count Summary Cards -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Total Tokens</h4>
+            <div class="metric-value" id="tokCountTotal">0</div>
+          </div>
+          <div class="metric-icon-box icon-blue"><i class="fa-solid fa-list-check"></i></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Keywords</h4>
+            <div class="metric-value" id="tokCountKeywords">0</div>
+          </div>
+          <div class="metric-icon-box icon-purple"><i class="fa-solid fa-key"></i></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Identifiers</h4>
+            <div class="metric-value" id="tokCountIdentifiers">0</div>
+          </div>
+          <div class="metric-icon-box icon-amber"><i class="fa-solid fa-tag"></i></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Operators</h4>
+            <div class="metric-value" id="tokCountOperators">0</div>
+          </div>
+          <div class="metric-icon-box icon-green"><i class="fa-solid fa-calculator"></i></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Literals</h4>
+            <div class="metric-value" id="tokCountLiterals">0</div>
+          </div>
+          <div class="metric-icon-box icon-rose"><i class="fa-solid fa-quote-left"></i></div>
+        </div>
+      </div>
+
+      <!-- Token Stream Explorer -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-arrow-down-a-z"></i>
+            Lexical Token Stream Explorer
+          </div>
+        </div>
+        <div class="table-responsive" style="max-height:360px; overflow-y:auto;">
+          <table class="data-table" id="tokensExplorerTable">
+            <thead>
+              <tr>
+                <th>Token Class</th>
+                <th>Lexeme Value</th>
+                <th>Category</th>
+                <th>Position</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">No tokens generated yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Symbol Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-sitemap"></i>
+            Symbol Table & Variable Scope Registry
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="symbolTable">
+            <thead>
+              <tr>
+                <th>Symbol Name</th>
+                <th>Kind</th>
+                <th>Declared Type</th>
+                <th>Scope</th>
+                <th>Line Declared</th>
+                <th>Usage Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:20px;">No symbols analyzed yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MEMORY ANALYSIS VIEW -->
+    <section id="view-memory" class="page-view">
+      <!-- Memory Overview Metrics -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Total Allocated</h4>
+            <div class="metric-value" id="memTotalAllocated">0 B</div>
+            <div class="metric-sub">Static / Stack Declarations</div>
+          </div>
+          <div class="metric-icon-box icon-blue"><i class="fa-solid fa-server"></i></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Wasted Memory</h4>
+            <div class="metric-value" id="memWastedBytes">0 B</div>
+            <div class="metric-sub" style="color:var(--accent-rose);"><i class="fa-solid fa-trash"></i> Unused Allocations</div>
+          </div>
+          <div class="metric-icon-box icon-rose"><i class="fa-solid fa-biohazard"></i></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Memory Waste %</h4>
+            <div class="metric-value" id="memWastePct">0%</div>
+            <div class="metric-sub">Potential Reclaim Ratio</div>
+          </div>
+          <div class="metric-icon-box icon-amber"><i class="fa-solid fa-percent"></i></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Optimized Target Size</h4>
+            <div class="metric-value" id="memOptimizedBytes">0 B</div>
+            <div class="metric-sub"><i class="fa-solid fa-circle-check"></i> Post-Cleanup Footprint</div>
+          </div>
+          <div class="metric-icon-box icon-green"><i class="fa-solid fa-shield-halved"></i></div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="card-title" style="margin-bottom:12px;"><i class="fa-solid fa-chart-pie"></i> Memory by Data Type</div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="chartMemByType"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="card-title" style="margin-bottom:12px;"><i class="fa-solid fa-chart-simple"></i> Memory by Variable (Red = Unused)</div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="chartMemByVar"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="card-title" style="margin-bottom:12px;"><i class="fa-solid fa-scale-balanced"></i> Original vs. Optimized Memory</div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="chartMemComparison"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unused Variables List -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-triangle-exclamation" style="color:var(--accent-rose);"></i>
+            Unused Variables Detected (Direct Memory Waste)
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="unusedVariablesTable">
+            <thead>
+              <tr>
+                <th>Variable Identifier</th>
+                <th>Type</th>
+                <th>Location & Scope</th>
+                <th>Allocated Size</th>
+                <th>Potential Saving</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No unused variables analyzed yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- All Variables Allocation Registry -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-list-check"></i>
+            Full Variable Memory Allocation Table
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="allVariablesTable">
+            <thead>
+              <tr>
+                <th>Identifier</th>
+                <th>Data Type</th>
+                <th>Array / Elements</th>
+                <th>Size (Bytes)</th>
+                <th>Memory Segment</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:20px;">No variables analyzed yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-lightbulb"></i>
+            Compiler Memory Optimization Recommendations
+          </div>
+        </div>
+        <div id="memoryRecommendationsBox" class="opt-timeline">
+          <p style="color:var(--text-muted);">Run memory analysis to generate optimization recommendations.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CODE OPTIMIZATION VIEW -->
+    <section id="view-optimizer" class="page-view">
+      <!-- Optimization Summary Bar -->
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+          <div>
+            <h3 style="font-size:1.15rem; color:#fff; font-weight:700;">Intelligent AST & Pattern Optimization Engine</h3>
+            <p style="color:var(--text-muted); font-size:0.88rem;">Transforms code by performing dead code elimination, constant folding, and dead variable removal.</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-secondary btn-sm" id="btnCopyOptimized">
+              <i class="fa-solid fa-copy"></i> Copy Optimized Code
+            </button>
+            <button class="btn btn-gradient btn-sm" id="btnLoadOptimizedToWorkspace">
+              <i class="fa-solid fa-file-import"></i> Load into Workspace
+            </button>
+          </div>
+        </div>
+        <div class="metrics-grid" style="margin-top:20px; margin-bottom:0;">
+          <div class="metric-card">
+            <div class="metric-info">
+              <h4>Optimizations Applied</h4>
+              <div class="metric-value" id="optCountTotal">0</div>
+            </div>
+            <div class="metric-icon-box icon-purple"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-info">
+              <h4>LOC Reduction</h4>
+              <div class="metric-value" id="optLocDelta">0 ➔ 0</div>
+            </div>
+            <div class="metric-icon-box icon-blue"><i class="fa-solid fa-code"></i></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-info">
+              <h4>Character Reduction</h4>
+              <div class="metric-value" id="optCharReduction">0%</div>
+            </div>
+            <div class="metric-icon-box icon-rose"><i class="fa-solid fa-scissors"></i></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-info">
+              <h4>Memory Saved</h4>
+              <div class="metric-value" id="optMemSaved">0 B</div>
+            </div>
+            <div class="metric-icon-box icon-green"><i class="fa-solid fa-database"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Diff Viewer -->
+      <div class="diff-container">
+        <div class="diff-pane">
+          <div class="diff-pane-header original">
+            <span><i class="fa-solid fa-file-lines"></i> Original Source Code</span>
+            <span class="badge badge-danger">Before Optimization</span>
+          </div>
+          <div class="diff-code-view" id="diffOriginalCode">
+            <div style="padding:20px; text-align:center; color:var(--text-muted);">Original code will appear here after optimization.</div>
+          </div>
+        </div>
+
+        <div class="diff-pane">
+          <div class="diff-pane-header optimized">
+            <span><i class="fa-solid fa-file-circle-check"></i> Optimized Source Code</span>
+            <span class="badge badge-success">After Optimization</span>
+          </div>
+          <div class="diff-code-view" id="diffOptimizedCode">
+            <div style="padding:20px; text-align:center; color:var(--text-muted);">Optimized code will appear here after optimization.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applied Optimizations Timeline -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-list-check"></i>
+            Detailed Log of Applied Compiler Optimizations
+          </div>
+        </div>
+        <div id="appliedOptimizationsList" class="opt-timeline">
+          <p style="color:var(--text-muted);">No optimizations executed yet. Click "Run Full Intelligent Pipeline" in the Workspace.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PERFORMANCE TEST VIEW -->
+    <section id="view-benchmark" class="page-view">
+      <!-- Benchmark Metric Cards -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Speedup Factor</h4>
+            <div class="metric-value" id="benchSpeedupFactor">1.0x</div>
+            <div class="metric-sub"><i class="fa-solid fa-arrow-trend-up"></i> Execution Multiplier</div>
+          </div>
+          <div class="metric-icon-box icon-green"><i class="fa-solid fa-gauge-high"></i></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Runtime Improvement</h4>
+            <div class="metric-value" id="benchTimeGain">0%</div>
+            <div class="metric-sub"><i class="fa-solid fa-stopwatch"></i> Execution Time Reduction</div>
+          </div>
+          <div class="metric-icon-box icon-blue"><i class="fa-solid fa-clock"></i></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Peak Memory Reduction</h4>
+            <div class="metric-value" id="benchMemGain">0%</div>
+            <div class="metric-sub"><i class="fa-solid fa-microchip"></i> RSS Memory Saved</div>
+          </div>
+          <div class="metric-icon-box icon-purple"><i class="fa-solid fa-memory"></i></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-info">
+            <h4>Execution Runtime Delta</h4>
+            <div class="metric-value" id="benchExecDelta" style="font-size:1.3rem;">0 ms ➔ 0 ms</div>
+            <div class="metric-sub"><i class="fa-solid fa-check"></i> High-Res Telemetry</div>
+          </div>
+          <div class="metric-icon-box icon-amber"><i class="fa-solid fa-chart-line"></i></div>
+        </div>
+      </div>
+
+      <!-- Comparative Bar Charts -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="card-title" style="margin-bottom:12px;"><i class="fa-solid fa-stopwatch"></i> Execution Time: Original vs Optimized (ms)</div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="chartBenchTime"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="card-title" style="margin-bottom:12px;"><i class="fa-solid fa-memory"></i> Peak Memory RSS: Original vs Optimized (KB)</div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="chartBenchMem"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Program Output Verification -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-terminal"></i>
+            Sandbox Output Verification (Semantic Equivalence)
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div>
+            <div style="font-size:0.85rem; font-weight:600; color:var(--text-muted); margin-bottom:8px;">Original Program STDOUT:</div>
+            <pre class="console-output" id="benchOrigOutput" style="min-height:120px;">No benchmark output yet.</pre>
+          </div>
+          <div>
+            <div style="font-size:0.85rem; font-weight:600; color:var(--text-muted); margin-bottom:8px;">Optimized Program STDOUT:</div>
+            <pre class="console-output" id="benchOptOutput" style="min-height:120px;">No benchmark output yet.</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. REPORTS VIEW -->
+    <section id="view-reports" class="page-view">
+      <!-- Report Actions Toolbar -->
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; color:#fff;">Comprehensive Academic Project Report</h3>
+            <p style="color:var(--text-muted); font-size:0.85rem;">Download or print full academic project documentation complete with methodology, optimization logs, and benchmark tables.</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-primary" id="btnDownloadReportPdf">
+              <i class="fa-solid fa-file-pdf"></i> Download Official PDF Report
+            </button>
+            <button class="btn btn-secondary" onclick="window.print()">
+              <i class="fa-solid fa-print"></i> Print Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report Paper Preview -->
+      <div class="report-paper" id="reportPreviewPaper">
+        <div style="text-align:center; padding:40px; color:#64748b;">
+          <i class="fa-solid fa-file-circle-question" style="font-size:3rem; margin-bottom:16px; color:#94a3b8;"></i>
+          <h3>No Analysis Report Generated Yet</h3>
+          <p style="margin-top:8px;">Execute "Run Full Intelligent Pipeline" in the Compiler Workspace to generate a complete verification report.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Toast Notifications Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- CodeMirror 5 Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+
+<!-- Custom Application Scripts -->
+<script src="/static/js/api.js"></script>
+<script src="/static/js/editor.js"></script>
+<script src="/static/js/syntax_view.js"></script>
+<script src="/static/js/memory_view.js"></script>
+<script src="/static/js/optimizer_view.js"></script>
+<script src="/static/js/benchmark_view.js"></script>
+<script src="/static/js/reports_view.js"></script>
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>
